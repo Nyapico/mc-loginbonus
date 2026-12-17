@@ -1,0 +1,17 @@
+name: loginbonus
+version: 1.0.0
+main: net.domcraft.loginbonus.LoginBonusPlugin
+api-version: '1.21'
+description: 毎日0時（日本時間）に更新されるログインボーナス。全サーバー共通で1日1回
+softdepend: [ExcellentCrates, PlaceholderAPI, Vault]
+commands:
+  login:
+    description: 今日のログインボーナスを受け取る
+    usage: /login [status]
+permissions:
+  loginbonus.use:
+    description: /login で受け取れる
+    default: true
+  loginbonus.admin:
+    description: /login reload と /login reset が使える
+    default: op

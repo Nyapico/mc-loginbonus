@@ -1,0 +1,74 @@
+# ログインボーナス
+#
+# ・受け取りは /login
+# ・日付が変わるのは **日本時間の 0 時**（本番サーバーの OS は UTC なので、下の timezone で明示している）
+# ・hub / main / sigen のどこで受け取っても、その日はおしまい（MySQL を共有して判定する）
+
+timezone: "Asia/Tokyo"
+
+# 連続が途切れたときに 1 に戻すか。
+# false にすると途切れても足し続ける（累計ログイン日数のような数え方になる）
+reset-streak-on-miss: true
+
+# 入ってきた人に「今日のぶんが受け取れます」と知らせる
+notify-on-join: true
+notify-delay-ticks: 40      # 20 = 1 秒。入った直後は他の表示と重なるので少し遅らせる
+
+# --- 配るもの ---------------------------------------------------------------
+#
+# type は4種類:
+#   item      … 素のアイテム。material は Bukkit の名前（DIAMOND など）
+#   crate-key … ExcellentCrates のキー（現物）。key に ExcellentCrates のキー ID
+#   money     … Vault のお金
+#   command   … コンソールから実行。%player% が MCID に変わる
+#
+# ⚠ 持ち物が満杯のときは **何も渡さず、受け取り済みにもしない**。
+#   その判定ができるのは item と crate-key だけ。command で物を配ると、この判定から外れる。
+rewards:
+
+  # 今はこれだけ使う（全員・毎日これ）。
+  # ★ ガチャのキーを配る場合はここに crate-key を書く。key は ExcellentCrates の keys/ にある ID
+  daily:
+    - { type: crate-key, key: loginbonus_key, amount: 1 }
+
+  # ★ 連続日数ごとに変えたくなったら、enabled を true にするだけでよい。
+  #   enabled が false の間も連続日数は数え続けているので、そのまま繋がる。
+  by-streak:
+    enabled: false
+    # 何日で一周するか。0 なら一周しないで、days に書いた一番大きい日の内容が続く
+    cycle: 7
+    # ちょうどの日が無ければ、それ以下で一番近い日のものを配る
+    days:
+      1: []
+      7: []
+
+# --- 保存先 -----------------------------------------------------------------
+#
+# 全鯖で 1 日 1 回にするには mysql が要る（yaml はその鯖だけの記録になる）。
+database:
+  type: mysql
+  host: localhost
+  port: 3306
+  database: minecraft
+  table: loginbonus_players
+  username: ""
+  password: ""
+
+  # MySQL に繋げなかったとき、yaml へ落ちずに止まる。
+  # 落ちてしまうと鯖ごとに別々の記録が育ち、あとで直せなくなるため true を既定にしている
+  strict: true
+
+  useSSL: false
+  allowPublicKeyRetrieval: true
+  # ⚠ utf8mb4 と書くと接続できない。UTF-8 のままにすること
+  characterEncoding: "UTF-8"
+  serverTimezone: "Asia/Tokyo"
+
+# --- 文言 -------------------------------------------------------------------
+messages:
+  claimed: "&a[ログインボーナス] &f今日のぶんを受け取りました"
+  already-today: "&e[ログインボーナス] &f今日のぶんは受け取り済みです（他のサーバーで受け取った場合も含みます）"
+  inventory-full: "&c[ログインボーナス] &f持ち物がいっぱいです。空けてからもう一度 &f/login"
+  no-reward: "&7[ログインボーナス] &f今日の配布はありません"
+  error: "&c[ログインボーナス] &f受け取れませんでした。少しあとでもう一度どうぞ"
+  available: "&a[ログインボーナス] &f今日のぶんが受け取れます: &e/login"
